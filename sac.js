@@ -6,7 +6,7 @@
   if(!window.THREE)return fara();
   let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return fara()}
   const linistit=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const logo=new Image();logo.src='img/logo.webp';
+  const logo=new Image();logo.src='img/logo.webp?v=0c13b8d5';
   await Promise.all([logo.decode().catch(()=>{}),document.fonts.load('400 100px "Bebas Neue"','GORILA').catch(()=>{})]);
 
   R.setClearColor(0,0);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;

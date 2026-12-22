@@ -138,7 +138,7 @@ const joc=window.joc=(function(){
   /* fără placă grafică, 3D-ul ar bloca pagina: rămâne poza sacului și nu mai descărcăm nimic în plus */
   const g=document.createElement('canvas').getContext('webgl',{failIfMajorPerformanceCaveat:true});if(!g)return;g.getExtension('WEBGL_lose_context')?.loseContext();
   const ia=(src,dupa)=>{const s=document.createElement('script');s.src=src;s.onload=dupa||null;document.body.append(s)};
-  const incepe=()=>ia('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>ia('sac.js'));
-  [['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','script'],['sac.js','script'],['img/logo.webp','image']].forEach(([h,t])=>{const l=document.createElement('link');l.rel='preload';l.as=t;l.href=h;l.fetchPriority='low';document.head.append(l)});
+  const incepe=()=>ia('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>ia('sac.js?v=0e9657d4'));
+  [['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','script'],['sac.js?v=0e9657d4','script'],['img/logo.webp?v=0c13b8d5','image']].forEach(([h,t])=>{const l=document.createElement('link');l.rel='preload';l.as=t;l.href=h;l.fetchPriority='low';document.head.append(l)});
   document.readyState==='complete'?incepe():addEventListener('load',incepe);
 })();
