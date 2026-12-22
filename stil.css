@@ -1,0 +1,220 @@
+/* până vine fontul titlului: un înlocuitor strâns, ca titlul să nu iasă din ecran */
+@font-face{font-family:Rezerva;src:local('Arial'),local('Roboto'),local('Helvetica');size-adjust:62%}
+/* O singură scenă mare (sacul), restul paginii stă liniștit și duce la email. */
+:root{
+  --negru:#070405; --visiniu:#811225; --aprins:#A81038; --neon:#DE2049;
+  --hartie:#F4F1EE; --stins:#C6B8BB;
+  --titlu:'Bebas Neue',Rezerva,'Arial Narrow',Impact,sans-serif; --text:'Inter',Arial,sans-serif;
+  --lat:clamp(16px,5vw,80px); --bara:40px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bara) + 24px)}
+body{margin:0;background:var(--negru);color:var(--hartie);font:400 17px/1.55 var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--titlu);font-weight:400;text-transform:uppercase;text-wrap:balance}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+body[data-luna="ian"] .feb,body[data-luna="feb"] .ian{display:none!important}
+
+/* bara de propunere: nu face parte din pagină */
+.prop{position:fixed;inset:0 0 auto;height:var(--bara);z-index:50;background:#fff;color:#1b1416;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;padding:0 12px}
+.prop b{font-weight:700}
+.prop div{display:flex;background:#E9E3E1;border-radius:6px;padding:3px}
+.prop button{border:0;background:none;font:500 13px/1 var(--text);color:#4b3f42;padding:7px 12px;border-radius:4px;cursor:pointer}
+.prop button[aria-pressed="true"]{background:#1b1416;color:#fff}
+.prop :focus-visible{outline-color:var(--aprins);outline-offset:1px}
+
+/* ce trebuie completat de client */
+.gol{display:inline-block;border:1.5px dashed currentColor;border-radius:4px;padding:3px 9px;font:500 14px/1.4 var(--text);letter-spacing:0;text-transform:none;opacity:.92}
+
+/* prima zonă: sacul pe mijloc, sus; titlul stă în spatele lui */
+.erou{--cap:0px;position:relative;margin-top:var(--bara);isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 var(--lat) 36px}
+/* fundalul: ring gol, luminat vișiniu (imagine de atmosferă, generată; nu e sala GFC) */
+.erou{--lum:calc(var(--cap) + var(--sac)*.5)}
+.erou::before{content:"";position:absolute;inset:0 0 auto;height:calc(var(--cap) + var(--sac) + 110px);z-index:-1;pointer-events:none;background:url(img/ring-telefon.webp) 50% 0/cover;-webkit-mask:linear-gradient(rgba(0,0,0,.55),#000 35%,#000 72%,transparent);mask:linear-gradient(rgba(0,0,0,.55),#000 35%,#000 72%,transparent)}
+.erou::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse max(40vw,300px) calc(var(--sac)*.8) at 50% var(--lum),rgba(129,18,37,.26),transparent)}
+.pasi{background:radial-gradient(ellipse 70% 90% at 100% 0,rgba(129,18,37,.3),transparent)}
+#scena{position:absolute;inset:0 0 auto;z-index:1;width:100%;height:calc(var(--cap) + var(--sac) + 70px);display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+#loc-sac{height:var(--sac);flex:none;width:100%}
+.erou>.sigla,.erou>.unde,.erou>.lov,.erou>.promis,.erou>form,.erou>.gata{position:relative;z-index:2}
+.erou>.sigla{position:absolute;top:16px;left:var(--lat);display:flex;align-items:center;gap:10px;text-align:left;font:400 21px/0.95 var(--titlu);letter-spacing:.03em;pointer-events:none}
+.sigla img{width:42px;height:auto}
+.unde{font-weight:500;font-size:14px;line-height:1.35;color:#fff}
+.unde b{display:block;font-weight:700}
+h1{font-size:min(14vw,110px);line-height:1.04;white-space:nowrap;text-shadow:0 2px 30px rgba(7,4,5,.8)}
+h1 .n{color:var(--neon);text-shadow:0 0 26px rgba(222,32,73,.65),0 0 90px rgba(168,16,56,.7)}
+.promis{margin:8px 0 12px;max-width:34em;color:#EFE8E6;font-size:14.5px;line-height:1.4;text-wrap:balance}
+.promis b{color:#fff;display:block}
+
+/* jocul: fără casetă. Cifra mare și zece trepte care cresc spre reducere; fiecare lovitură umple treapta curentă */
+.lov{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;width:min(100%,370px);height:76px;padding:0;margin-bottom:8px;border:0;border-radius:6px;background:none;color:#fff;font:400 13px/1.2 var(--text);text-align:left;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.scor{display:flex;align-items:baseline;min-width:104px;font:400 82px/76px var(--titlu);padding-top:7px;transform-origin:30% 60%}
+.scor small{font-size:25px;line-height:1;color:var(--stins);margin-left:3px}
+.spus{display:grid;gap:6px;min-width:0}
+.spus b{font:400 25px/1 var(--titlu);letter-spacing:.025em;text-transform:uppercase;white-space:nowrap}
+.mai{color:#E0D5D6}
+.trepte{display:flex;align-items:flex-end;gap:4px;height:20px;padding:0 6px 0 1px;filter:drop-shadow(0 0 calc(2px + var(--k,0)*9px) rgba(222,32,73,calc(.25 + var(--k,0)*.75)))}
+.trepte i{flex:1;height:var(--h);background:rgba(7,4,5,.6);box-shadow:inset 0 0 0 1px #75656A;transform:skewX(-24deg);transform-origin:0 100%;overflow:hidden}
+.trepte i::after{content:"";display:block;height:100%;background:var(--neon);transform:scaleX(var(--u,0));transform-origin:0 50%}
+.trepte i:last-child{box-shadow:inset 0 0 0 1.5px #fff}
+.trepte i.plin{box-shadow:none}
+.lov.salt .scor{animation:salt .26s ease-out}
+@keyframes salt{35%{transform:scale(1.14)}}
+.lov.castig .trepte i{animation:val .5s calc(var(--j)*45ms) ease-out 2}
+@keyframes val{30%{filter:brightness(2.4)}}
+.plus{position:absolute;z-index:3;pointer-events:none;font:400 76px/1 var(--titlu);color:#fff;text-shadow:0 0 30px rgba(222,32,73,.8);transform:translate(-50%,-50%);animation:plus .75s ease-out forwards}
+@keyframes plus{30%{opacity:1}to{transform:translate(-50%,-150%);opacity:0}}
+.ascuns{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+form.atentie{animation:atentie 1s 2}
+@keyframes atentie{50%{filter:drop-shadow(0 0 22px var(--neon))}}
+
+/* formularul */
+form{display:grid;gap:12px;width:100%;max-width:460px;text-align:left}
+.camp{display:grid;gap:6px}
+.camp label{font-size:14px;font-weight:500}
+.erou .doar-email .camp>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input:not([type=checkbox]),select{width:100%;height:52px;border-radius:8px;border:1.5px solid #75656A;background:rgba(18,11,13,.88);color:#fff;font:400 17px/1 var(--text);padding:0 16px;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:#A8999D}
+input:not([type=checkbox]):focus,select:focus{outline:0;border-color:#fff;box-shadow:0 0 0 4px rgba(222,32,73,.4)}
+[aria-invalid=true]{border-color:#FF8FA5!important}
+.acord{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:#E0D5D6;cursor:pointer}
+.acord input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:1.5px solid #A8999D;border-radius:5px;background:rgba(18,11,13,.88);cursor:pointer;display:grid;place-content:center}
+.acord input:checked{background:var(--aprins);border-color:var(--aprins)}
+.acord input:checked::after{content:"";width:12px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+.gres{color:#FFB3C1;font-size:14px;line-height:1.35}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:4px 28px 0;border:0;border-radius:8px;background:var(--aprins);color:#fff;font:400 27px/1 var(--titlu);letter-spacing:.035em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 44px rgba(222,32,73,.45);transition:background .2s,transform .12s,box-shadow .2s}
+.cta:hover{background:#C01642;box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 8px 60px rgba(222,32,73,.75)}
+.cta:active{transform:scale(.98)}
+.gata{width:100%;max-width:460px;text-align:left;border-left:4px solid var(--neon);padding:4px 0 4px 20px}
+.gata h3{font-size:46px;line-height:.95;margin-bottom:8px}
+.gata p+p{margin-top:8px}
+.gata .mic{font-size:14px;color:var(--stins)}
+
+section{position:relative}
+h2{font-size:clamp(54px,8.4vw,124px);line-height:.9}
+
+/* sporturile */
+.sport{display:grid;background:var(--negru)}
+.sport figure{position:relative;overflow:hidden;height:118vw;max-height:640px}
+.sport img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.sport figure::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,var(--negru))}
+.lista{padding:0 var(--lat) 80px;margin-top:-48px;position:relative}
+.lista li{padding:22px 0;border-bottom:1px solid #3A2A2E}
+.lista li:last-child{border:0}
+.lista h3{font-size:clamp(60px,9vw,136px);line-height:.88;transition:color .25s,text-shadow .25s}
+.lista li:hover h3{color:var(--neon);text-shadow:0 0 40px rgba(222,32,73,.5)}
+.lista p{color:var(--stins);margin-top:4px}
+.lista h2{font:500 18px/1.45 var(--text);text-transform:none;max-width:26em;margin-bottom:10px}
+
+/* antrenorii */
+.antr{background:var(--visiniu);padding:72px 0 80px}
+.antr .cap{padding:0 var(--lat);display:grid;gap:14px;margin-bottom:32px}
+.antr .cap p{max-width:36em;color:#FBE9EC}
+.gala{display:grid}
+.gala figure{overflow:hidden}
+.gala figure img{width:100%;height:auto}
+.fisa{padding:24px var(--lat) 0}
+.fisa h3{font-size:clamp(50px,6vw,88px);line-height:.9;margin-bottom:12px}
+.fisa p{margin-bottom:14px;max-width:30em}
+.echipa{padding:36px var(--lat) 0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.echipa li{border:1.5px dashed rgba(255,255,255,.55);border-radius:6px;padding:14px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;font-size:14px;line-height:1.35;color:#FBE9EC}
+.echipa b{font:400 40px/1 var(--titlu);color:#fff}
+
+/* ce urmează */
+.pasi{padding:88px var(--lat)}
+.pasi ol{margin-top:36px;display:grid;gap:0}
+.pasi li{padding:0 0 36px 28px;border-left:3px solid var(--visiniu);position:relative}
+.pasi li::before{content:"";position:absolute;left:-10px;top:6px;width:17px;height:17px;border-radius:50%;background:var(--neon);box-shadow:0 0 22px var(--neon)}
+.pasi li:last-child{border-color:transparent;padding-bottom:0}
+.pasi h3{font-size:36px;line-height:1;margin-bottom:8px}
+.pasi li p{max-width:24em;color:#E6DCDD}
+.pasi .gol{margin-top:12px}
+
+/* adresa */
+.loc{background:var(--hartie);color:#170F11;padding:80px var(--lat)}
+.loc h2{font-size:clamp(68px,15.6vw,270px);line-height:.84;margin-bottom:22px}
+.loc h2 em{font-style:normal;color:var(--visiniu)}
+.loc p{font-size:19px;max-width:30em;margin-bottom:24px}
+.loc a{display:inline-flex;align-items:center;min-height:48px;border:2px solid #170F11;border-radius:8px;padding:0 20px;font-weight:700;text-decoration:none}
+.loc a:hover{background:#170F11;color:var(--hartie)}
+.loc :focus-visible{outline-color:var(--visiniu)}
+
+/* finalul */
+.final{padding:200px var(--lat) 88px;overflow:hidden;isolation:isolate}
+.final>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;z-index:-2;filter:grayscale(1) contrast(1.15)}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#E0204F,#A81038);mix-blend-mode:multiply}
+.final::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 12%,rgba(7,4,5,.55) 45%,rgba(7,4,5,.94) 82%)}
+.final h2{font-size:clamp(80px,14vw,220px);margin-bottom:14px}
+.final .txt{max-width:30em;margin-bottom:22px}
+
+footer{padding:36px var(--lat) 110px;border-top:1px solid #2C2023;color:var(--stins);font-size:14px;display:grid;gap:14px}
+footer .rand{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+
+.jos{position:fixed;inset:auto 0 0;z-index:40;padding:22px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(7,4,5,0),var(--negru) 22px);pointer-events:none;transform:translateY(110%);visibility:hidden;transition:transform .3s,visibility .3s}
+.jos.on{transform:none;visibility:visible}
+.jos .cta{width:100%;pointer-events:auto;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset}
+
+@media (max-width:899px){
+  .erou form{gap:10px}
+  .erou::before{opacity:.8}
+  .erou>.gata{margin-top:14px}.gata p{font-size:15.5px}.gata .mic{font-size:13px}
+  /* pe telefon: logo și titlu sus, scorul sub ele (degetul nu-l acoperă), sacul jos, la degetul mare; apoi textul, adresa, emailul */
+  .erou{--cap:218px;--sac:clamp(270px,calc(100svh - var(--bara) - var(--cap) - 86px),540px)}
+  .erou>.sigla{position:relative;top:auto;left:auto;height:62px;padding-top:10px}
+  .erou>h1{position:relative;z-index:2;height:66px;font-size:min(14vw,62px);margin-bottom:4px}
+  .erou>.lov{margin-bottom:10px}
+  .erou>.sigla{order:1}.erou>h1{order:2}.erou>.lov{order:3}#loc-sac{order:4;margin-bottom:34px}.erou>.promis{order:5;margin-top:0;font-size:16.5px}.erou>.unde{order:6;margin-bottom:18px}.erou>form,.erou>.gata{order:7}
+  .feb.promis{margin-bottom:8px}
+  body[data-luna="feb"] .erou{--cap:132px}
+  #scena{-webkit-mask:linear-gradient(transparent calc(var(--cap) - 6px),#000 calc(var(--cap) + 26px),#000 85%,transparent);mask:linear-gradient(transparent calc(var(--cap) - 6px),#000 calc(var(--cap) + 26px),#000 85%,transparent)}
+}
+
+@media (min-width:900px){
+  .erou::before{height:100%;background:url(img/ring.webp) 50% 0/cover;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+  #gata1 .la-sac{display:none}
+  body{font-size:18px}
+  .prop{justify-content:flex-start;padding:0 var(--lat)}
+  .prop div{margin-left:auto}
+  .erou{--sac:clamp(290px,calc(min(100vh,1000px) - var(--bara) - 322px),660px);padding-bottom:44px}
+  #scena{height:calc(var(--sac) + 90px)}
+  .erou>.sigla{top:28px;font-size:25px}.sigla img{width:52px}
+  .erou>.unde{position:absolute;top:32px;right:var(--lat);font-size:15px;text-align:right}
+  /* „Deschidem” la stânga sacului, „curând” la dreapta */
+  .erou>h1{position:absolute;top:calc(var(--sac)*.56);left:0;right:0;transform:translateY(-50%);display:grid;grid-template-columns:1fr clamp(170px,calc(var(--sac)*.42),270px) 1fr;font-size:min(9.7vw,calc(var(--sac)*.36));line-height:.9}
+  h1 span:first-child{text-align:right}
+  h1 .n{grid-column:3;text-align:left}
+  .lov{margin:4px 0 16px;width:440px}
+  .spus b{font-size:28px}.mai{font-size:14px}
+  .promis{font-size:18px;margin:0 0 16px;max-width:44em}
+  .erou .doar-email{grid-template-columns:1fr auto;max-width:600px}
+  .erou .doar-email .acord,.erou .doar-email .gres{grid-column:1/-1}
+  .erou .doar-email .acord{order:3}
+  .erou .doar-email .gres{order:4}
+  .sport{grid-template-columns:46% 1fr;align-items:center}
+  .sport figure{height:min(920px,72vw);max-height:none}
+  .sport figure::after{background:linear-gradient(90deg,transparent 65%,var(--negru)),linear-gradient(var(--negru),transparent 14%,transparent 86%,var(--negru))}
+  .lista{margin:0;padding:60px var(--lat) 60px 40px}
+  .lista li{padding:26px 0}
+  .antr{padding:110px 0}
+  .antr .cap{grid-template-columns:auto 1fr;align-items:end;gap:48px;margin-bottom:48px}
+  .gala{grid-template-columns:58% 1fr;align-items:end}
+  .fisa{padding:0 var(--lat) 0 48px}
+  .echipa{grid-template-columns:repeat(8,1fr);padding-top:48px}
+  .echipa li{min-height:170px}
+  .pasi{padding:130px var(--lat)}
+  .pasi ol{grid-template-columns:repeat(3,1fr);margin-top:64px}
+  .pasi li{border-left:0;border-top:3px solid var(--visiniu);padding:36px 40px 0 0}
+  .pasi li:last-child{border-color:var(--visiniu)}
+  .pasi li::before{left:0;top:-10px}
+  .pasi h3{font-size:46px}
+  .loc{padding:120px var(--lat)}
+  .final{padding:340px var(--lat) 120px}
+  .jos{display:none}
+  footer{padding-bottom:48px}
+}
+@media (min-width:900px) and (max-width:1180px){.echipa{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}

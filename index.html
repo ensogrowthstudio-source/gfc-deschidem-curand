@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Gorilla Fight Club: deschidem curând</title>
+<meta name="description" content="Sală nouă de box, kickboxing și MMA în Militari, pe Șos. Virtuții 52. Lasă-ne emailul și primești oferta de început înainte să deschidem.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Gorilla Fight Club: deschidem curând">
+<meta property="og:description" content="Box, kickboxing și MMA în Militari, Șos. Virtuții 52.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-luna="ian">
+
+<div class="prop" role="region" aria-label="Comutator pentru propunere">
+  <b>Propunere</b>
+  <div>
+    <button type="button" id="b-ian" aria-pressed="true">Ianuarie</button>
+    <button type="button" id="b-feb" aria-pressed="false">Februarie</button>
+  </div>
+</div>
+
+<main>
+<section class="erou" id="sus">
+  <canvas id="scena" aria-hidden="true"></canvas>
+  <div class="sigla"><img src="img/logo.png" width="536" height="529" alt=""><span>Gorilla<br>Fight Club</span></div>
+  <p class="unde"><b>Box, kickboxing și MMA în Militari</b><span class="ian">Din februarie, </span>Șos. Virtuții 52, București</p>
+  <div id="loc-sac"></div>
+  <h1 class="ian"><span>Deschidem</span> <span class="n">curând</span></h1>
+  <h1 class="feb"><span>Am</span> <span class="n">deschis</span></h1>
+  <button type="button" id="lov" class="lov ian">
+    <span class="scor"><span id="puncte">0</span><small>/10</small></span>
+    <span class="spus"><b id="stare">Lovește sacul</b><span class="trepte" id="trepte" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="mai" id="mai">10 puncte și ai reducerea</span></span>
+  </button>
+  <span class="ascuns" id="anunt" role="status"></span>
+  <p class="promis ian" id="promis"></p>
+  <p class="promis feb">Vino la o clasă de probă și vezi cum e.</p>
+
+  <form class="ian doar-email" id="f1" novalidate>
+      <div class="camp"><label for="email1">Adresa ta de email</label><input id="email1" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Adresa ta de email" aria-describedby="g1"></div>
+      <label class="acord" for="acord1"><input id="acord1" name="acord" type="checkbox" aria-describedby="g1"><span>Sunt de acord să primesc oferta și reducerea GFC pe email. Mă pot dezabona oricând.</span></label>
+      <p class="gres" id="g1" role="alert" hidden></p>
+      <button class="cta" type="submit">Trimite-mi oferta</button>
+  </form>
+
+  <form class="feb" id="f3" novalidate>
+      <div class="camp"><label for="nume3">Numele tău</label><input id="nume3" name="nume" type="text" autocomplete="name" aria-describedby="g3"></div>
+      <div class="camp"><label for="tel3">Telefon</label><input id="tel3" name="telefon" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="g3"></div>
+      <div class="camp"><label for="sport3">Ce vrei să încerci</label><select id="sport3" name="sport"><option>Box</option><option>Kickboxing</option><option>MMA</option><option>Nu știu încă</option></select></div>
+      <label class="acord" for="acord3"><input id="acord3" name="acord" type="checkbox" aria-describedby="g3"><span>Sunt de acord ca GFC să mă contacteze pentru programare.</span></label>
+      <p class="gres" id="g3" role="alert" hidden></p>
+      <button class="cta" type="submit">Vreau clasa de probă</button>
+  </form>
+</section>
+
+<section class="sport">
+  <figure><img src="img/antrenament.webp" width="1000" height="1778" alt="Boxer cu mănuși albe în gardă, la un antrenament cu antrenorul GFC"></figure>
+  <div class="lista">
+    <h2>Trei sporturi sub același acoperiș. Îl alegi pe al tău.</h2>
+    <ul>
+      <li><h3>Box</h3><p>Doar pumnii. Gardă, pași, lovituri.</p></li>
+      <li><h3>Kickboxing</h3><p>Pumni și picioare, legate între ele.</p></li>
+      <li><h3>MMA</h3><p>Lovituri, trântă și luptă la sol.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="antr">
+  <div class="cap"><h2>9 antrenori</h2><p>Îi cunoști pe nume înainte să intri în sală.</p></div>
+  <div class="gala">
+    <figure><img src="img/cristian.webp" width="1080" height="835" loading="lazy" alt="Cristian Filip, cu mâna ridicată de arbitru după un meci câștigat"></figure>
+    <div class="fisa">
+      <h3>Cristian Filip</h3>
+      <p>Multiplu campion național la box. 10 ani în lotul național și olimpic.</p>
+      <span class="gol">Palmaresul complet: de confirmat</span>
+    </div>
+  </div>
+  <ul class="echipa">
+    <li><b>2</b>Poză, nume, ce predă</li><li><b>3</b>Poză, nume, ce predă</li><li><b>4</b>Poză, nume, ce predă</li><li><b>5</b>Poză, nume, ce predă</li>
+    <li><b>6</b>Poză, nume, ce predă</li><li><b>7</b>Poză, nume, ce predă</li><li><b>8</b>Poză, nume, ce predă</li><li><b>9</b>Poză, nume, ce predă</li>
+  </ul>
+</section>
+
+<section class="pasi">
+  <h2><span class="ian">Ce primești pe email</span><span class="feb">Cum vii la probă</span></h2>
+  <ol class="ian">
+    <li><h3>Acum</h3><p>Lași adresa de email. Faci 10 puncte la sac și primești și o reducere.</p><span class="gol">Reducerea: de stabilit</span></li>
+    <li><h3>Înainte să deschidem</h3><p>Îți trimitem oferta de început.</p><span class="gol">Oferta: de stabilit</span></li>
+    <li><h3>În februarie</h3><p>Deschidem. Afli de pe email când te așteptăm la sală.</p></li>
+  </ol>
+  <ol class="feb">
+    <li><h3>Lași datele</h3><p>Numele, telefonul și sportul pe care vrei să-l încerci.</p></li>
+    <li><h3>Stabilim ora</h3><p>Te contactăm și alegem împreună clasa.</p><span class="gol">Orarul claselor: de stabilit</span></li>
+    <li><h3>Vii la sală</h3><p>Faci clasa de probă și hotărăști după.</p><span class="gol">Prețul clasei de probă: de stabilit</span></li>
+  </ol>
+</section>
+
+<section class="loc">
+  <h2>Șos. Virtuții <em>52</em></h2>
+  <p>În Militari, București, în incinta Gedoteam.</p>
+  <a href="https://www.google.com/maps/search/?api=1&amp;query=%C8%98oseaua%20Virtu%C8%9Bii%2052%20Bucure%C8%99ti">Deschide în Maps</a>
+</section>
+
+<section class="final" id="final">
+  <img src="img/apus.webp" width="1068" height="1075" loading="lazy" alt="Antrenament GFC în aer liber, pe malul lacului, la apus">
+  <h2>Vă așteptăm</h2>
+  <p class="txt ian" id="txt2">Lasă-ne emailul și primești oferta de început înainte să deschidem.</p>
+  <p class="txt feb">Locul tău la clasa de probă e la un formular distanță.</p>
+  <form class="ian" id="f2" novalidate>
+    <div class="camp"><label for="email2">Adresa ta de email</label><input id="email2" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="g2"></div>
+    <label class="acord" for="acord2"><input id="acord2" name="acord" type="checkbox" aria-describedby="g2"><span>Sunt de acord să primesc oferta și reducerea GFC pe email. Mă pot dezabona oricând.</span></label>
+    <p class="gres" id="g2" role="alert" hidden></p>
+    <button class="cta" type="submit">Trimite-mi oferta</button>
+  </form>
+  <a class="cta feb" href="#sus">Vreau clasa de probă</a>
+</section>
+</main>
+
+<footer>
+  <div class="rand"><b>Gorilla Fight Club</b><span>Șos. Virtuții 52, București</span><a href="https://www.instagram.com/gorilla_fight.club/">@gorilla_fight.club</a></div>
+  <div class="rand"><span class="gol">Firma, CUI, nr. registrul comerțului</span><span class="gol">Telefon</span><span class="gol">Politica de confidențialitate</span></div>
+</footer>
+
+<div class="jos" id="jos"><a class="cta" href="#sus"><span class="ian" id="cta-jos">Trimite-mi oferta</span><span class="feb">Vreau clasa de probă</span></a></div>
+
+<script src="pagina.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="sac.js"></script>
+</body>
+</html>
