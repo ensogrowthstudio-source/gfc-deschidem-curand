@@ -12,8 +12,6 @@
 <link rel="preload" href="font/bebas.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stil.css">
-<link rel="preload" href="img/ring-telefon.webp" as="image" media="(max-width:899px)">
-<link rel="preload" href="img/ring.webp" as="image" media="(min-width:900px)">
 </head>
 <body data-luna="ian">
 
@@ -27,6 +25,7 @@
 
 <main>
 <section class="erou" id="sus">
+  <picture class="fundal"><source media="(min-width:900px)" srcset="img/ring.webp" width="1920" height="1066"><img src="img/ring-telefon.webp" width="1100" height="1108" fetchpriority="high" draggable="false" alt=""></picture>
   <canvas id="scena" aria-hidden="true"></canvas>
   <div class="sigla"><img src="img/logo-mic.webp" width="536" height="529" alt=""><span>Gorilla<br>Fight Club</span></div>
   <p class="unde"><b>Box, kickboxing și MMA în Militari</b><span class="ian">Din februarie, </span>Șos. Virtuții 52, București</p>

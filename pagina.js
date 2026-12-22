@@ -137,5 +137,6 @@ const joc=window.joc=(function(){
 (function(){
   const ia=(src,dupa)=>{const s=document.createElement('script');s.src=src;s.onload=dupa||null;document.body.append(s)};
   const incepe=()=>ia('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>ia('sac.js'));
+  [['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','script'],['sac.js','script'],['img/logo.webp','image']].forEach(([h,t])=>{const l=document.createElement('link');l.rel='preload';l.as=t;l.href=h;l.fetchPriority='low';document.head.append(l)});
   document.readyState==='complete'?incepe():addEventListener('load',incepe);
 })();

@@ -37,7 +37,8 @@ body[data-luna="ian"] .feb,body[data-luna="feb"] .ian{display:none!important}
 .erou{--cap:0px;position:relative;margin-top:var(--bara);isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 var(--lat) 36px}
 /* fundalul: ring gol, luminat vișiniu (imagine de atmosferă, generată; nu e sala GFC) */
 .erou{--lum:calc(var(--cap) + var(--sac)*.5)}
-.erou::before{content:"";position:absolute;inset:0 0 auto;height:calc(var(--cap) + var(--sac) + 110px);z-index:-1;pointer-events:none;background:url(img/ring-telefon.webp) 50% 0/cover;-webkit-mask:linear-gradient(rgba(0,0,0,.55),#000 35%,#000 72%,transparent);mask:linear-gradient(rgba(0,0,0,.55),#000 35%,#000 72%,transparent)}
+.fundal{position:absolute;inset:0 0 auto;height:calc(var(--cap) + var(--sac) + 110px);z-index:-1;pointer-events:none;-webkit-mask:linear-gradient(rgba(0,0,0,.55),#000 35%,#000 72%,transparent);mask:linear-gradient(rgba(0,0,0,.55),#000 35%,#000 72%,transparent)}
+.fundal img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .erou::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse max(40vw,300px) calc(var(--sac)*.8) at 50% var(--lum),rgba(129,18,37,.26),transparent)}
 .pasi{background:radial-gradient(ellipse 70% 90% at 100% 0,rgba(129,18,37,.3),transparent)}
 #scena{position:absolute;inset:0 0 auto;z-index:1;width:100%;height:calc(var(--cap) + var(--sac) + 70px);display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
@@ -169,7 +170,7 @@ footer .rand{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 
 @media (max-width:899px){
   .erou form{gap:10px}
-  .erou::before{opacity:.8}
+  .fundal{opacity:.8}
   .erou>.gata{margin-top:14px}.gata p{font-size:15.5px}.gata .mic{font-size:13px}
   /* pe telefon: logo și titlu sus, scorul sub ele (degetul nu-l acoperă), sacul jos, la degetul mare; apoi textul, adresa, emailul */
   .erou{--cap:218px;--sac:clamp(270px,calc(100svh - var(--bara) - var(--cap) - 86px),540px)}
@@ -184,7 +185,7 @@ footer .rand{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 }
 
 @media (min-width:900px){
-  .erou::before{height:100%;background:url(img/ring.webp) 50% 0/cover;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+  .fundal{height:100%;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
   #gata1 .la-sac{display:none}
   body{font-size:18px}
   .prop{justify-content:flex-start;padding:0 var(--lat)}
