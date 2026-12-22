@@ -1,11 +1,12 @@
 /* Sacul de box din prima zonă: desenat pe loc cu three.js, fără poze generate. */
 (async function(){
   const cv=document.getElementById('scena'),loc=document.getElementById('loc-sac');
-  const fara=()=>{cv.style.display='none';document.body.classList.add('fara3d');document.getElementById('sus').style.background='radial-gradient(circle at 70% 30%,#811225,#070405 55%)'};
+  /* fără 3D rămâne poza sacului, iar jocul merge la fel */
+  const fara=()=>{},rasufla=()=>new Promise(r=>setTimeout(r));
   if(!window.THREE)return fara();
   let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return fara()}
   const linistit=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const logo=new Image();logo.src='img/logo.png';
+  const logo=new Image();logo.src='img/logo.webp';
   await Promise.all([logo.decode().catch(()=>{}),document.fonts.load('400 100px "Bebas Neue"','GORILA').catch(()=>{})]);
 
   R.setClearColor(0,0);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;
@@ -18,8 +19,10 @@
   const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(env,.015).texture;
 
   /* pielea sacului */
-  const H=2.35,RA=.5,W=2048,Hc=1536,pan=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
-  const [c1,g]=pan(W,Hc);
+  const H=2.35,RA=.5,W=2048,Hc=1536,pan=(w,h,s=1)=>{const c=document.createElement('canvas');c.width=w*s;c.height=h*s;const x=c.getContext('2d');x.scale(s,s);return[c,x]};
+  const mic=innerWidth<900?.5:1;/* pe telefon, texturi de 4 ori mai ușoare */
+  await rasufla();
+  const [c1,g]=pan(W,Hc,mic);
   g.fillStyle='#17100f';g.fillRect(0,0,W,Hc);
   g.fillStyle='#74091f';g.fillRect(0,96,W,150);g.fillRect(0,Hc-210,W,96);
   const lw=430,lh=lw*529/536;g.drawImage(logo,W/2-lw/2,350,lw,lh);
@@ -32,7 +35,8 @@
   g.globalCompositeOperation='source-over';
   const [cn,gn]=pan(256,256);gn.fillStyle='#808080';gn.fillRect(0,0,256,256);
   for(let i=0;i<5200;i++){const k=90+Math.random()*90|0;gn.fillStyle='rgba('+k+','+k+','+k+',.5)';gn.beginPath();gn.arc(Math.random()*256,Math.random()*256,.8+Math.random()*2.4,0,7);gn.fill()}
-  const [c2,b]=pan(W,Hc);b.fillStyle=b.createPattern(cn,'repeat');b.fillRect(0,0,W,Hc);
+  await rasufla();
+  const [c2,b]=pan(W,Hc,mic);b.fillStyle=b.createPattern(cn,'repeat');b.fillRect(0,0,W,Hc);
   for(const y of[96,246,Hc-210,Hc-114]){b.fillStyle='#000';b.fillRect(0,y-3,W,7);b.fillStyle='#fff';for(let x=0;x<W;x+=22){b.fillRect(x,y-15,13,4);b.fillRect(x,y+13,13,4)}}
   const tx=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
   const harta=tx(c1);harta.encoding=THREE.sRGBEncoding;
@@ -64,6 +68,7 @@
   const dr=new THREE.PointLight(0xff1744,3,9,1.6),st=new THREE.PointLight(0xc4123f,2,9,1.6);dr.position.set(1.7,.3,-.5);st.position.set(-1.8,-.4,-.7);
   lume.add(sus,sus.target,dr,st);
 
+  await rasufla();
   /* hexagonul de neon din spate */
   /* lumina se adună peste ce e în spate, fără să acopere titlul de sub canvas */
   const ADUNA={blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor};
@@ -77,11 +82,11 @@
   /* hexagonul se aprinde de sus, în sensul acelor de ceas, pe măsură ce aduni puncte */
   const uP={value:1.02};
   neon.material.customProgramCacheKey=()=>'neon';
-  neon.material.onBeforeCompile=s=>{lumina(s);s.uniforms.uP=uP;s.fragmentShader='uniform float uP;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec2 cc=vUv-.5;float an=atan(cc.x,cc.y)/6.2831853;an=an<0.?an+1.:an;float aprins=mix(.2,1.,1.-smoothstep(uP-.006,uP+.006,an)),plin=.3+.7*clamp(uP,0.,1.);diffuseColor.rgb*=mix(plin,aprins,smoothstep(.2,.25,max(abs(cc.x),max(abs(cc.x*.5+cc.y*.866),abs(cc.x*.5-cc.y*.866)))));')};
+  neon.material.onBeforeCompile=s=>{lumina(s);/* neonul rămâne mereu în spate, chiar când sacul se leagănă până la el */s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z=gl_Position.w*.9999;');s.uniforms.uP=uP;s.fragmentShader='uniform float uP;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec2 cc=vUv-.5;float an=atan(cc.x,cc.y)/6.2831853;an=an<0.?an+1.:an;float aprins=mix(.2,1.,1.-smoothstep(uP-.006,uP+.006,an)),plin=.3+.7*clamp(uP,0.,1.);diffuseColor.rgb*=mix(plin,aprins,smoothstep(.2,.25,max(abs(cc.x),max(abs(cc.x*.5+cc.y*.866),abs(cc.x*.5-cc.y*.866)))));')};
   /* conul de lumină */
   const [cc,k]=pan(256,512);const im=k.createImageData(256,512);
   for(let y=0;y<512;y++)for(let x=0;x<256;x++){const t=y/511,w=.1+t*.36,d=Math.abs(x/255-.5)/w,a=Math.max(0,1-d*d)*(1-t)*64+(Math.random()-.5)*3,i=(y*256+x)*4;im.data[i]=a;im.data[i+1]=a*.82;im.data[i+2]=a*.84;im.data[i+3]=255}
-  k.putImageData(im,0,0);const con=plan(3.8,4.4,cc,.62);con.position.y=.7;lume.add(con);
+  k.putImageData(im,0,0);const con=plan(3.8,4.4,cc,.62);con.position.y=.7;con.material.depthTest=false;/* altfel taie sacul când se leagănă */lume.add(con);
   /* praful */
   const N=150,pp=new Float32Array(N*3),pv=[];for(let i=0;i<N;i++){pp.set([(Math.random()-.5)*3.4,(Math.random()-.5)*4,(Math.random()-.5)*2.2],i*3);pv.push([0,0,0])}
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
@@ -96,22 +101,23 @@
   const unda=plan(1,1,cu,.8);unda.material.opacity=0;unda.material.depthTest=false;lume.add(unda);
 
   /* sacul se așază în locul rezervat lui în pagină (#loc-sac), oricât de mare e ecranul */
+  let finete=Math.min(devicePixelRatio,2),marime='';
   function masoara(){
-    const w=cv.clientWidth,h=cv.clientHeight,zona=loc.clientHeight;if(!w||!zona)return;
-    R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);
+    const w=cv.clientWidth,h=cv.clientHeight,zona=loc.clientHeight,m=[w,h,zona,finete].join();if(!w||!zona||m===marime)return false;marime=m;
+    R.setPixelRatio(finete);R.setSize(w,h,false);
     const px=zona/3.02,vh=h/px;cam.aspect=w/h;cam.position.set(0,0,vh/2/Math.tan(12*Math.PI/180));cam.updateProjectionMatrix();
-    baza=(h/2-loc.offsetTop-zona/2)/px-.08;lume.position.set(0,baza,0);
+    baza=(h/2-loc.offsetTop-zona/2)/px-.08;lume.position.set(0,baza,0);return true;
   }
   let baza=0;
-  let ax=0,az=0,ay=0,vx=0,vz=0,vy=0,dent=0,fl=0,cald=0,tinta=0,tremur=0,und=0,n=0,start=performance.now();
-  masoara();new ResizeObserver(()=>{masoara();deseneaza()}).observe(loc.parentNode);/* redimensionarea golește canvasul, deci redesenăm pe loc */
+  let ax=0,az=0,ay=0,vx=0,vz=0,vy=0,dent=0,fl=0,cald=0,tinta=-.01,und=0,start=-1e4;
+  masoara();new ResizeObserver(()=>{if(masoara())deseneaza()}).observe(loc.parentNode);/* redimensionarea golește canvasul, deci redesenăm pe loc */
 
   /* k = cât de „ușor” a devenit sacul, de la 0 (greu) la 1 */
   function lovitura(hx,hy,k){
     if(linistit){deseneaza();return}
     const p=.1+k*.5;
     /* pleacă mai ales în spate și revine; lateral și în jurul lui abia se mișcă */
-    vx=Math.min(1.1,vx+.95*p);vz-=hx*.4*p;vy+=hx*1.1*p;dent=.05+.1*Math.min(1,k);fl=Math.min(1.5,.2+k*.9);tremur=Math.max(0,k-.5)*.03;
+    vx=Math.min(1.1,vx+.95*p);vz-=hx*.4*p;vy+=hx*1.1*p;dent=.05+.1*Math.min(1,k);fl=Math.min(1.5,.2+k*.9);
     unda.position.set(hx*.45,hy-.18,.8);und=1;
     arunca(hx*.45,hy-.18,.55,4+Math.round(k*16),.7+k*1.5);
     for(let i=0;i<N;i++){const dx=pp[i*3]-hx*.5,dy=pp[i*3+1]-hy,d=Math.hypot(dx,dy)+.25,f=.5*p/d;pv[i][0]+=dx/d*f;pv[i][1]+=dy/d*f;pv[i][2]+=.25*f}
@@ -122,10 +128,10 @@
     lovitura(hx,hy,k){if(hx===undefined){hx=(Math.random()-.5)*.5;hy=.1;u.uHit.value.set(-hx*RA,.1,-Math.sqrt(1-hx*hx)*RA)}lovitura(hx,hy,k)},
     stare(prog,k){tinta=prog>=1?1.02:prog-.01;cald=k;if(linistit){uP.value=tinta;deseneaza()}},
     aprinde(){start=performance.now();uP.value=1.02;lovitura(.15,0,.5)},
-    castig(){fl=2.4;tremur=.06;if(!linistit){vx=1.3;for(let i=0;i<4;i++)arunca((Math.random()-.5)*2,(Math.random()-.5)*2,.4,50,2.6)}}
+    castig(){fl=2.4;if(!linistit){vx=1.3;for(let i=0;i<4;i++)arunca((Math.random()-.5)*2,(Math.random()-.5)*2,.4,50,2.6)}}
   };
   /* pointerdown, nu click: prinde și loviturile foarte dese, și două degete */
-  cv.addEventListener('pointerdown',e=>{const h=raza(e);if(!h||!window.joc)return;const p=sac.worldToLocal(h.point.clone());u.uHit.value.copy(p);joc.lovit(-p.x/RA,p.y,e.clientX,e.clientY)});
+  cv.addEventListener('pointerdown',e=>{const h=raza(e);if(!h||!window.joc)return;const p=sac.worldToLocal(h.point.clone());u.uHit.value.copy(p);joc.serie();joc.lovit(-p.x/RA,p.y,e.clientX,e.clientY)});
   cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')cv.style.cursor=raza(e)?'pointer':'default'});
 
   function deseneaza(ap=1){
@@ -133,23 +139,28 @@
     pend.rotation.set(ax,0,az);corp.rotation.y=ay;u.uDent.value=dent;
     neon.material.opacity=ap*(.9+fl*.4);dr.intensity=ap*(1.9*lum+cald*1.2+fl*6);st.intensity=ap*(1.3*lum+cald*.8+fl*4);piele.envMapIntensity=.2+ap*(.45*lum+fl*.4);sus.intensity=1.2+ap*2;
     unda.material.opacity=und*(.35+cald*.6);unda.scale.setScalar(.35+(1-und)*(1+cald));
-    lume.position.set((Math.random()-.5)*tremur,baza+(Math.random()-.5)*tremur,0);
     R.render(sc,cam);
   }
-  if(linistit){uP.value=-.01;deseneaza();window.joc&&joc.pregatit();return}
+  /* pornește exact ca în poză, ca schimbul să nu se vadă */
+  uP.value=-.01;window.joc&&joc.pregatit();deseneaza();document.body.classList.add('are3d');
+  if(linistit)return;
   let vazut=true,ult=performance.now();new IntersectionObserver(e=>vazut=e[0].isIntersecting).observe(cv);
-  deseneaza();lovitura(.25,0,.5);window.joc&&joc.pregatit();
+  let rar=0,cadre=0,suma=0;
   requestAnimationFrame(function pas(t){
-    requestAnimationFrame(pas);const dt=Math.min(.033,Math.max(0,(t-ult)/1000));ult=t;if(!vazut||document.hidden)return;
+    requestAnimationFrame(pas);
+    /* când sacul stă, desenăm mai rar; pe un telefon lent scădem finețea, ca mișcarea să rămână lină */
+    const sta=Math.abs(vx)+Math.abs(vz)+Math.abs(vy)<.01&&fl<.01&&Math.abs(tinta-uP.value)<.01;if(sta&&(rar=!rar))return;
+    if(!sta&&t-ult<200){suma+=t-ult;if(++cadre===40){if(suma/40>24&&finete>1){finete=Math.max(1,finete-.5);masoara()}cadre=suma=0}}
+    const dt=Math.min(.033,Math.max(0,(t-ult)/1000));ult=t;if(!vazut||document.hidden)return;
     /* sacul greu se oprește repede, sacul ușor se leagănă mult */
     const am=3-1.7*cald;
     vx+=(-8.5*ax-am*vx)*dt;vz+=(-8.5*az-am*vz)*dt;vy+=(-3.2*ay-am*vy)*dt;
     ax=Math.max(-.2,Math.min(.36,ax+vx*dt));az=Math.max(-.09,Math.min(.09,az+vz*dt));ay=Math.max(-.4,Math.min(.4,ay+vy*dt));
-    dent*=Math.exp(-dt*7);fl*=Math.exp(-dt*3.4);tremur*=Math.exp(-dt*9);und*=Math.exp(-dt*6);
+    dent*=Math.exp(-dt*7);fl*=Math.exp(-dt*3.4);und*=Math.exp(-dt*6);
     const s=(t-start)/1000;if(s>1.1)uP.value+=(tinta-uP.value)*(1-Math.exp(-dt*(tinta<uP.value?3.2:11)));
     for(let i=0;i<N;i++){const v=pv[i];for(let j=0;j<3;j++){pp[i*3+j]+=v[j]*dt;v[j]*=.965}pp[i*3+1]-=.03*dt;if(pp[i*3+1]<-2)pp[i*3+1]=2}
     for(let i=0;i<M;i++){const v=sv[i];if(v[3]<=0)continue;v[3]-=dt;v[1]-=3.4*dt;for(let j=0;j<3;j++)sp[i*3+j]+=v[j]*dt;if(v[3]<=0)sp[i*3]=99}
     pg.attributes.position.needsUpdate=sg.attributes.position.needsUpdate=true;
-    deseneaza(s<.12?.35:s<.2?1:s<.32?.4:s<.42?1:s<.5?.6:1);/* neonul pâlpâie o dată la pornire */
+    deseneaza();
   });
 })();

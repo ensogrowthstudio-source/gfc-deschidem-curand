@@ -1,3 +1,5 @@
+@font-face{font-family:'Bebas Neue';src:url(font/bebas.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url(font/inter.woff2) format('woff2');font-weight:400 700;font-display:swap}
 /* până vine fontul titlului: un înlocuitor strâns, ca titlul să nu iasă din ecran */
 @font-face{font-family:Rezerva;src:local('Arial'),local('Roboto'),local('Helvetica');size-adjust:62%}
 /* O singură scenă mare (sacul), restul paginii stă liniștit și duce la email. */
@@ -9,8 +11,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bara) + 24px)}
-body{margin:0;background:var(--negru);color:var(--hartie);font:400 17px/1.55 var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html{overscroll-behavior:none;overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:calc(var(--bara) + 24px)}
+body{margin:0;background:var(--negru);color:var(--hartie);font:400 17px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 h1,h2,h3{font-family:var(--titlu);font-weight:400;text-transform:uppercase;text-wrap:balance}
@@ -39,7 +41,14 @@ body[data-luna="ian"] .feb,body[data-luna="feb"] .ian{display:none!important}
 .erou::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse max(40vw,300px) calc(var(--sac)*.8) at 50% var(--lum),rgba(129,18,37,.26),transparent)}
 .pasi{background:radial-gradient(ellipse 70% 90% at 100% 0,rgba(129,18,37,.3),transparent)}
 #scena{position:absolute;inset:0 0 auto;z-index:1;width:100%;height:calc(var(--cap) + var(--sac) + 70px);display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
-#loc-sac{height:var(--sac);flex:none;width:100%}
+#loc-sac{position:relative;height:var(--sac);flex:none;width:100%}
+/* poza sacului: se vede imediat; sacul 3D îi ia locul, la aceeași mărime, când e gata */
+#sac-poza{position:absolute;z-index:1;top:50%;left:50%;height:calc(var(--sac)*1.2);width:auto;max-width:none;transform:translate(-50%,-50%);transform-origin:50% 8%;pointer-events:none;transition:opacity .25s .2s}
+#sac-poza.lovita{animation:lovita .3s ease-out}
+@keyframes lovita{35%{transform:translate(-50%,-50%) scale(.985)}}
+#scena{opacity:0;transition:opacity .25s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.are3d #scena{opacity:1}.are3d #sac-poza{opacity:0}
+.erou>h1,.erou>.sigla,#loc-sac{user-select:none;-webkit-user-select:none}
 .erou>.sigla,.erou>.unde,.erou>.lov,.erou>.promis,.erou>form,.erou>.gata{position:relative;z-index:2}
 .erou>.sigla{position:absolute;top:16px;left:var(--lat);display:flex;align-items:center;gap:10px;text-align:left;font:400 21px/0.95 var(--titlu);letter-spacing:.03em;pointer-events:none}
 .sigla img{width:42px;height:auto}
@@ -169,6 +178,7 @@ footer .rand{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
   .erou>.lov{margin-bottom:10px}
   .erou>.sigla{order:1}.erou>h1{order:2}.erou>.lov{order:3}#loc-sac{order:4;margin-bottom:34px}.erou>.promis{order:5;margin-top:0;font-size:16.5px}.erou>.unde{order:6;margin-bottom:18px}.erou>form,.erou>.gata{order:7}
   .feb.promis{margin-bottom:8px}
+  #sac-poza{-webkit-mask:linear-gradient(transparent 7%,#000 15%,#000 90%,transparent);mask:linear-gradient(transparent 7%,#000 15%,#000 90%,transparent)}
   body[data-luna="feb"] .erou{--cap:132px}
   #scena{-webkit-mask:linear-gradient(transparent calc(var(--cap) - 6px),#000 calc(var(--cap) + 26px),#000 85%,transparent);mask:linear-gradient(transparent calc(var(--cap) - 6px),#000 calc(var(--cap) + 26px),#000 85%,transparent)}
 }

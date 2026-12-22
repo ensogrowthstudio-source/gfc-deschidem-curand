@@ -61,7 +61,25 @@ const joc=window.joc=(function(){
   $('lov').addEventListener('click',()=>castigat&&!email&&performance.now()-ultima>900?laFormular():lovit());
   [...$('trepte').children].forEach((t,j)=>{t.style.setProperty('--h',9+j*1.2+'px');t.style.setProperty('--j',j)});
   arata();
-  return{lovit,liber:()=>email&&ian(),gata:()=>email&&castigat&&ian(),pregatit(){window.sac.stare(p/TINTA,k)},
+  /* Pe sac, degetul lovește: pagina stă pe loc chiar dacă degetul alunecă sau lovești cu două degete.
+     Doar o tragere lungă, când nu ești în mijlocul unei serii, derulează pagina. */
+  const cv=$('scena'),DERUL=48;let peSac=false,ser=0,tS=0,y0=0,yA=0,tA=0,vit=0,trage=false;
+  const serie=()=>{const t=performance.now();ser=t-tS<900?ser+1:1;tS=t;peSac=true};
+  const muta=(top,behavior)=>scrollBy({top,behavior});
+  cv.addEventListener('pointerdown',()=>{if(!trage)peSac=false},true);
+  cv.addEventListener('touchstart',e=>{if(!peSac)return;if(e.cancelable)e.preventDefault();y0=yA=e.touches[0].clientY;tA=e.timeStamp;vit=0;trage=false},{passive:false});
+  cv.addEventListener('touchmove',e=>{
+    if(!peSac)return;if(e.cancelable)e.preventDefault();const y=e.touches[0].clientY;
+    if(!trage){if(ser>1||e.touches.length>1||Math.abs(y-y0)<DERUL)return;trage=true;yA=y;tA=e.timeStamp;return}
+    const d=yA-y;vit=d/Math.max(1,e.timeStamp-tA);yA=y;tA=e.timeStamp;muta(d,'instant')},{passive:false});
+  const gata=e=>{if(e.touches.length)return;if(trage){ser=0;if(Math.abs(vit)>.2)muta(Math.max(-900,Math.min(900,vit*320)),'smooth')}peSac=trage=false};
+  cv.addEventListener('touchend',gata);cv.addEventListener('touchcancel',gata);
+  /* până vine sacul 3D, loviturile pe poză se pun la fel */
+  cv.addEventListener('pointerdown',e=>{
+    if(window.sac)return;const z=$('loc-sac').getBoundingClientRect(),dx=(e.clientX-z.left-z.width/2)/z.height,dy=(e.clientY-z.top-z.height/2)/z.height;
+    if(Math.abs(dx)>.18||dy<-.38||dy>.44)return;serie();lovit(dx/.17,-dy*3,e.clientX,e.clientY);
+    const i=$('sac-poza');i.classList.remove('lovita');void i.offsetWidth;i.classList.add('lovita')});
+  return{lovit,serie,liber:()=>email&&ian(),gata:()=>email&&castigat&&ian(),pregatit(){window.sac.stare(p/TINTA,k)},
     areEmail(f){email=true;arata();$(f.id==='f1'?'gata1':'gata2').focus({preventScroll:true});window.sac&&sac.lovitura(undefined,undefined,.9)},
     deLaCapat(){k=p=lovituri=0;email=castigat=false;$('puncte').textContent=0;$('anunt').textContent='';$('lov').classList.remove('castig','salt');$('lov').style.setProperty('--k',0);arata();window.sac&&sac.stare(0,0)}};
 })();
@@ -113,4 +131,11 @@ const joc=window.joc=(function(){
   addEventListener('joc',bara);
   const io=new IntersectionObserver(es=>{es.forEach(x=>v[x.target.id]=x.isIntersecting);bara()},{rootMargin:'0px 0px -60px'});
   ['sus','f1','f3'].forEach(i=>io.observe($(i)));io.observe($('final'));
+})();
+
+/* sacul 3D se încarcă ultimul, după ce pagina e deja pe ecran */
+(function(){
+  const ia=(src,dupa)=>{const s=document.createElement('script');s.src=src;s.onload=dupa||null;document.body.append(s)};
+  const incepe=()=>ia('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>ia('sac.js'));
+  document.readyState==='complete'?incepe():addEventListener('load',incepe);
 })();
