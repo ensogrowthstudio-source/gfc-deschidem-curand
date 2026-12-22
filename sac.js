@@ -4,7 +4,7 @@
   /* fără 3D rămâne poza sacului, iar jocul merge la fel */
   const fara=()=>{},rasufla=()=>new Promise(r=>setTimeout(r));
   if(!window.THREE)return fara();
-  let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return fara()}
+  let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return fara()}
   const linistit=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const logo=new Image();logo.src='img/logo.webp';
   await Promise.all([logo.decode().catch(()=>{}),document.fonts.load('400 100px "Bebas Neue"','GORILA').catch(()=>{})]);
@@ -16,7 +16,7 @@
   const env=new THREE.Scene();
   const tub=(x,y,z,w,h,c,p)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(p),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};
   tub(-5,1,3.2,.7,7,0xfff2ee,9);tub(5,0,-.6,1.5,8,0xff1c50,14);tub(-4.5,0,-3,1.4,8,0xff1c50,9);tub(0,6,2,5,1,0xffffff,4);tub(3.4,-1,6,.25,5,0xffd9de,2.2);
-  const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(env,.015).texture;
+  const reflexii=()=>{const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(env,.015).texture;pm.dispose()};reflexii();
 
   /* pielea sacului */
   const H=2.35,RA=.5,W=2048,Hc=1536,pan=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
@@ -99,13 +99,21 @@
   const [cu,qu]=pan(256,256);qu.strokeStyle='#ff6d8d';qu.shadowColor='#ff2a5c';qu.shadowBlur=18;qu.lineWidth=7;qu.beginPath();qu.arc(128,128,96,0,7);qu.stroke();
   const unda=plan(1,1,cu,.8);unda.material.opacity=0;unda.material.depthTest=false;lume.add(unda);
 
+  /* marginile scenei se topesc direct în desen: o mască CSS peste canvas ar încetini Safari la fiecare cadru */
+  const margini={value:new THREE.Vector4(-2,-1,.78,1)};
+  const topire=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{m:margini},transparent:true,depthTest:false,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcAlphaFactor,
+    vertexShader:'varying float y;void main(){y=.5-position.y*.5;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:'uniform vec4 m;varying float y;void main(){gl_FragColor=vec4(0.,0.,0.,clamp((y-m.x)/(m.y-m.x),0.,1.)*clamp((m.w-y)/(m.w-m.z),0.,1.));}'}));
+  topire.frustumCulled=false;topire.renderOrder=999;sc.add(topire);
+
   /* sacul se așază în locul rezervat lui în pagină (#loc-sac), oricât de mare e ecranul */
   let finete=Math.min(devicePixelRatio,2),marime='';
   function masoara(){
     const w=cv.clientWidth,h=cv.clientHeight,zona=loc.clientHeight,m=[w,h,zona,finete].join();if(!w||!zona||m===marime)return false;marime=m;
     R.setPixelRatio(finete);R.setSize(w,h,false);
     const px=zona/3.02,vh=h/px;cam.aspect=w/h;cam.position.set(0,0,vh/2/Math.tan(12*Math.PI/180));cam.updateProjectionMatrix();
-    baza=(h/2-loc.offsetTop-zona/2)/px-.08;lume.position.set(0,baza,0);return true;
+    baza=(h/2-loc.offsetTop-zona/2)/px-.08;lume.position.set(0,baza,0);
+    const cap=parseFloat(getComputedStyle(loc.parentNode).getPropertyValue('--cap'))||0;margini.value.set(...(cap?[(cap-6)/h,(cap+26)/h,.85,1]:[-2,-1,.78,1]));return true;
   }
   let baza=0;
   let ax=0,az=0,ay=0,vx=0,vz=0,vy=0,dent=0,fl=0,cald=0,tinta=-.01,tremur=0,und=0,start=0;
@@ -141,6 +149,10 @@
     lume.position.set((Math.random()-.5)*tremur,baza+(Math.random()-.5)*tremur,0);
     R.render(sc,cam);
   }
+  /* telefonul poate lua memoria grafică paginii cât timp ești în altă aplicație: se vede poza, apoi sacul revine */
+  let pierdut=false;
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();pierdut=true;document.body.classList.remove('are3d')});
+  cv.addEventListener('webglcontextrestored',()=>{pierdut=false;reflexii();marime='';masoara();deseneaza();document.body.classList.add('are3d')});
   /* primul cadru e exact ca în poză, ca schimbul să nu se vadă */
   uP.value=-.01;window.joc&&joc.pregatit();deseneaza();document.body.classList.add('are3d');
   if(linistit)return;
@@ -153,7 +165,7 @@
     /* când sacul stă, desenăm mai rar; pe un telefon lent scădem finețea, ca mișcarea să rămână lină */
     const sta=Math.abs(vx)+Math.abs(vz)+Math.abs(vy)<.01&&fl<.01&&Math.abs(tinta-uP.value)<.01;if(sta&&(rar=!rar))return;
     if(!sta&&t-ult<200){suma+=t-ult;if(++cadre===40){if(suma/40>24&&finete>1.5){finete=1.5;masoara()}cadre=suma=0}}
-    const dt=Math.min(.033,Math.max(0,(t-ult)/1000));ult=t;if(!vazut||document.hidden)return;
+    const dt=Math.min(.033,Math.max(0,(t-ult)/1000));ult=t;if(!vazut||pierdut||document.hidden)return;
     /* sacul greu se oprește repede, sacul ușor se leagănă mult */
     const am=3-1.7*cald;
     vx+=(-8.5*ax-am*vx)*dt;vz+=(-8.5*az-am*vz)*dt;vy+=(-3.2*ay-am*vy)*dt;

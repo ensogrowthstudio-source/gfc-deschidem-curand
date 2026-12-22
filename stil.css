@@ -41,7 +41,7 @@ body[data-luna="ian"] .feb,body[data-luna="feb"] .ian{display:none!important}
 .fundal img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .erou::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse max(40vw,300px) calc(var(--sac)*.8) at 50% var(--lum),rgba(129,18,37,.26),transparent)}
 .pasi{background:radial-gradient(ellipse 70% 90% at 100% 0,rgba(129,18,37,.3),transparent)}
-#scena{position:absolute;inset:0 0 auto;z-index:1;width:100%;height:calc(var(--cap) + var(--sac) + 70px);display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+#scena{position:absolute;inset:0 0 auto;z-index:1;width:100%;height:calc(var(--cap) + var(--sac) + 70px);display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #loc-sac{position:relative;height:var(--sac);flex:none;width:100%}
 /* poza sacului: se vede imediat; sacul 3D îi ia locul, la aceeași mărime, când e gata */
 #sac-poza{position:absolute;z-index:1;top:50%;left:50%;height:calc(var(--sac)*1.2);width:auto;max-width:none;transform:translate(-50%,-50%);transform-origin:50% 8%;pointer-events:none;transition:opacity .25s .2s}
@@ -60,7 +60,7 @@ h1 .n{color:var(--neon);text-shadow:0 0 26px rgba(222,32,73,.65),0 0 90px rgba(1
 .promis{margin:8px 0 12px;max-width:34em;color:#EFE8E6;font-size:14.5px;line-height:1.4;text-wrap:balance}
 .promis b{color:#fff;display:block}
 
-/* jocul: fără casetă. Cifra mare și zece trepte care cresc spre reducere; fiecare lovitură umple treapta curentă */
+/* jocul: fără casetă. Cifra mare și cinci trepte care cresc spre reducere; fiecare lovitură umple treapta curentă */
 .lov{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;width:min(100%,370px);height:76px;padding:0;margin-bottom:8px;border:0;border-radius:6px;background:none;color:#fff;font:400 13px/1.2 var(--text);text-align:left;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .scor{display:flex;align-items:baseline;min-width:104px;font:400 82px/76px var(--titlu);padding-top:7px;transform-origin:30% 60%}
 .scor small{font-size:25px;line-height:1;color:var(--stins);margin-left:3px}
@@ -170,7 +170,7 @@ footer .rand{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 
 @media (max-width:899px){
   .erou form{gap:10px}
-  .fundal{opacity:.8}
+  .fundal{-webkit-mask:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.14) calc(var(--cap) - 16px),#000 calc(var(--cap) + 46px),#000 76%,transparent);mask:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.14) calc(var(--cap) - 16px),#000 calc(var(--cap) + 46px),#000 76%,transparent)}
   .erou>.gata{margin-top:14px}.gata p{font-size:15.5px}.gata .mic{font-size:13px}
   /* pe telefon: logo și titlu sus, scorul sub ele (degetul nu-l acoperă), sacul jos, la degetul mare; apoi textul, adresa, emailul */
   .erou{--cap:218px;--sac:clamp(270px,calc(100svh - var(--bara) - var(--cap) - 86px),540px)}
@@ -181,7 +181,6 @@ footer .rand{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
   .feb.promis{margin-bottom:8px}
   #sac-poza{-webkit-mask:linear-gradient(transparent 7%,#000 15%,#000 90%,transparent);mask:linear-gradient(transparent 7%,#000 15%,#000 90%,transparent)}
   body[data-luna="feb"] .erou{--cap:132px}
-  #scena{-webkit-mask:linear-gradient(transparent calc(var(--cap) - 6px),#000 calc(var(--cap) + 26px),#000 85%,transparent);mask:linear-gradient(transparent calc(var(--cap) - 6px),#000 calc(var(--cap) + 26px),#000 85%,transparent)}
 }
 
 @media (min-width:900px){

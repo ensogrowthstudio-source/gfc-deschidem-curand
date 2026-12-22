@@ -1,14 +1,14 @@
 /* Jocul. Sacul pornește greu: o lovitură rară abia îl mișcă. Loviturile dese îl „încălzesc”, devine ușor și fiecare aduce mai mult.
-   Punctele câștigate nu se pierd. Reducerea vine când are și 10 puncte, și emailul, în orice ordine. */
+   Punctele câștigate nu se pierd. Reducerea vine când are și 5 puncte, și emailul, în orice ordine. */
 const joc=window.joc=(function(){
-  const $=i=>document.getElementById(i),TINTA=10;
-  let k=0,p=0,ultima=0,lovituri=0,email=false,castigat=false,mers=false;
+  const $=i=>document.getElementById(i),TINTA=5;
+  let k=0,p=0,ultima=0,lovituri=0,email=false,castigat=false,mers=false,kv=0;
   const linistit=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ian=()=>document.body.dataset.luna==='ian';
   function spune(){
     const mai=TINTA-Math.floor(p+1e-6);
     $('stare').textContent=castigat?'K.O.! Reducerea e a ta':!lovituri?'Lovește sacul':k<.3?'E greu. Mai repede!':k<.7?'Începe să cedeze':'Acum merge! Nu te opri';
-    $('mai').textContent=castigat?(email?'Ți-o trimitem pe email':'Lasă emailul și ți-o trimitem'):!lovituri?'10 puncte și ai reducerea':mai===1?'Încă un punct până la reducere':'Încă '+mai+' puncte până la reducere';
+    $('mai').textContent=castigat?(email?'Ți-o trimitem pe email':'Lasă emailul și ți-o trimitem'):!lovituri?TINTA+' puncte și ai reducerea':mai===1?'Încă un punct până la reducere':'Încă '+mai+' puncte până la reducere';
     [...$('trepte').children].forEach((t,j)=>{const u=Math.max(0,Math.min(1,p-j));t.style.setProperty('--u',u);t.classList.toggle('plin',u>.999)});
   }
   function plus(x,y,cat){
@@ -25,29 +25,29 @@ const joc=window.joc=(function(){
     window.sac&&(sac.stare(p/TINTA,k),sac.lovitura(hx,hy,k));
     navigator.userActivation?.hasBeenActive&&navigator.vibrate?.(10+k*16);
     if(acum>inainte){
-      $('puncte').textContent=acum;$('anunt').textContent=acum+' din 10 puncte';
+      $('puncte').textContent=acum;$('anunt').textContent=acum+' din '+TINTA+' puncte';
       const l=$('lov');l.classList.remove('salt');void l.offsetWidth;l.classList.add('salt');
       if(x===undefined){const r=$('loc-sac').getBoundingClientRect();x=r.left+r.width/2+(Math.random()-.5)*90;y=r.top+r.height*.5}
       plus(x,y,acum);if(acum>=TINTA)castig();
     }
     spune();porneste();
   }
-  function castig(){castigat=true;$('lov').classList.add('castig');window.sac&&sac.castig();navigator.userActivation?.hasBeenActive&&navigator.vibrate?.([40,40,90]);$('anunt').textContent='10 din 10 puncte. Ai câștigat reducerea.';arata();
+  function castig(){castigat=true;$('lov').classList.add('castig');window.sac&&sac.castig();navigator.userActivation?.hasBeenActive&&navigator.vibrate?.([40,40,90]);$('anunt').textContent=TINTA+' din '+TINTA+' puncte. Ai câștigat reducerea.';arata();
     if(!email){$('f1').classList.add('atentie');setTimeout(()=>$('f1').classList.remove('atentie'),2100)}}
   /* cât timp nu lovești, sacul se face la loc greu */
   function porneste(){if(mers)return;mers=true;let v=performance.now();requestAnimationFrame(function pas(t){
     const dt=Math.min(.1,Math.max(0,(t-v)/1000));v=t;if(t-ultima>160)k=Math.max(0,k-.38*dt);
-    $('lov').style.setProperty('--k',k);window.sac&&sac.stare(p/TINTA,k);if(t-ultima>400)spune();
+    const kr=Math.round(k*12)/12;if(kr!==kv)$('lov').style.setProperty('--k',kv=kr);window.sac&&sac.stare(p/TINTA,k);if(t-ultima>400)spune();
     if(k>0)requestAnimationFrame(pas);else mers=false})}
   function card(id,dupa){let d=$(id);if(!d){d=document.createElement('div');d.id=id;d.className='gata ian';d.tabIndex=-1;dupa.after(d)}
     d.innerHTML=(castigat?'<h3>Reducerea e a ta</h3><p>Ți-o trimitem pe email, împreună cu oferta de început.</p><p><span class="gol">Valoarea reducerii: de stabilit</span></p>'
-      :'<h3>Ești pe listă</h3><p>Îți trimitem oferta de început înainte să deschidem. Fă 10 puncte la sac și primești și reducerea.</p>'+'<p class="la-sac"><a href="#sus">Lovește sacul</a></p>')
+      :'<h3>Ești pe listă</h3><p>Îți trimitem oferta de început înainte să deschidem. Fă 5 puncte la sac și primești și reducerea.</p>'+'<p class="la-sac"><a href="#sus">Lovește sacul</a></p>')
       +'<p class="mic">Aceasta e o propunere: datele nu au fost trimise și nici salvate.</p>';return d}
   function arata(){
     $('f1').hidden=$('f2').hidden=email;
     $('promis').hidden=$('txt2').hidden=email;
     if(email){card('gata1',$('f1'));card('gata2',$('f2'))}else{$('gata1')?.remove();$('gata2')?.remove()}
-    $('promis').innerHTML=castigat?'<b>Ai câștigat reducerea.</b> Scrie emailul și ți-o trimitem, cu tot cu ofertă.':'Lasă emailul și primești oferta de început. <b>Fă 10 puncte la sac și ai și o reducere.</b>';
+    $('promis').innerHTML=castigat?'<b>Ai câștigat reducerea.</b> Scrie emailul și ți-o trimitem, cu tot cu ofertă.':'Lasă emailul și primești oferta de început. <b>Fă 5 puncte la sac și ai și o reducere.</b>';
     $('txt2').textContent=castigat?'Ai câștigat reducerea. Scrie emailul și ți-o trimitem, împreună cu oferta de început.':'Lasă-ne emailul și primești oferta de început înainte să deschidem.';
     const c=castigat?'Trimite-mi reducerea':'Trimite-mi oferta';
     document.querySelectorAll('#f1 .cta,#f2 .cta').forEach(b=>b.textContent=c);
@@ -59,7 +59,7 @@ const joc=window.joc=(function(){
   function laFormular(){const f=$(ian()?'f1':'f3'),c=f.hidden?document.querySelector('.erou .gata.'+(ian()?'ian':'feb')):f;if(!c)return;c.scrollIntoView({block:'center'});if(!f.hidden)f.querySelector('input').focus({preventScroll:true})}
   $('jos').querySelector('a').addEventListener('click',e=>{if(ian()&&email&&!castigat)return;e.preventDefault();laFormular()});
   $('lov').addEventListener('click',()=>castigat&&!email&&performance.now()-ultima>900?laFormular():lovit());
-  [...$('trepte').children].forEach((t,j)=>{t.style.setProperty('--h',9+j*1.2+'px');t.style.setProperty('--j',j)});
+  [...$('trepte').children].forEach((t,j)=>{t.style.setProperty('--h',9+j*2.7+'px');t.style.setProperty('--j',j)});
   arata();
   /* Pe sac, degetul lovește: pagina stă pe loc chiar dacă degetul alunecă sau lovești cu două degete.
      Doar o tragere lungă, când nu ești în mijlocul unei serii, derulează pagina. */
@@ -81,7 +81,7 @@ const joc=window.joc=(function(){
     const i=$('sac-poza');i.classList.remove('lovita');void i.offsetWidth;i.classList.add('lovita')});
   return{lovit,serie,liber:()=>email&&ian(),gata:()=>email&&castigat&&ian(),pregatit(){window.sac.stare(p/TINTA,k)},
     areEmail(f){email=true;arata();$(f.id==='f1'?'gata1':'gata2').focus({preventScroll:true});window.sac&&sac.lovitura(undefined,undefined,.9)},
-    deLaCapat(){k=p=lovituri=0;email=castigat=false;$('puncte').textContent=0;$('anunt').textContent='';$('lov').classList.remove('castig','salt');$('lov').style.setProperty('--k',0);arata();window.sac&&sac.stare(0,0)}};
+    deLaCapat(){k=p=lovituri=0;email=castigat=false;$('puncte').textContent=0;$('anunt').textContent='';$('lov').classList.remove('castig','salt');$('lov').style.setProperty('--k',kv=0);arata();window.sac&&sac.stare(0,0)}};
 })();
 
 /* luna afișată + formularele. Versiunea de propunere nu trimite și nu salvează nimic. */
