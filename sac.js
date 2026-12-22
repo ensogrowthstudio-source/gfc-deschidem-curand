@@ -115,9 +115,9 @@
     baza=(h/2-loc.offsetTop-zona/2)/px-.08;lume.position.set(0,baza,0);
     const cap=parseFloat(getComputedStyle(loc.parentNode).getPropertyValue('--cap'))||0;margini.value.set(...(cap?[(cap-6)/h,(cap+26)/h,.85,1]:[-2,-1,.78,1]));return true;
   }
-  let baza=0;
+  let baza=0,renuntat=false;
   let ax=0,az=0,ay=0,vx=0,vz=0,vy=0,dent=0,fl=0,cald=0,tinta=-.01,tremur=0,und=0,start=0;
-  masoara();new ResizeObserver(()=>{if(masoara())deseneaza()}).observe(loc.parentNode);/* redimensionarea golește canvasul, deci redesenăm pe loc */
+  masoara();new ResizeObserver(()=>{if(!renuntat&&masoara())deseneaza()}).observe(loc.parentNode);/* redimensionarea golește canvasul, deci redesenăm pe loc */
 
   /* k = cât de „ușor” a devenit sacul, de la 0 (greu) la 1 */
   function lovitura(hx,hy,k){
@@ -138,7 +138,7 @@
     castig(){fl=2.4;tremur=.06;if(!linistit){vx=1.3;for(let i=0;i<4;i++)arunca((Math.random()-.5)*2,(Math.random()-.5)*2,.4,50,2.6)}}
   };
   /* pointerdown, nu click: prinde și loviturile foarte dese, și două degete */
-  cv.addEventListener('pointerdown',e=>{const h=raza(e);if(!h||!window.joc)return;const p=sac.worldToLocal(h.point.clone());u.uHit.value.copy(p);joc.serie();joc.lovit(-p.x/RA,p.y,e.clientX,e.clientY)});
+  cv.addEventListener('pointerdown',e=>{if(renuntat)return;const h=raza(e);if(!h||!window.joc)return;const p=sac.worldToLocal(h.point.clone());u.uHit.value.copy(p);joc.serie();joc.lovit(-p.x/RA,p.y,e.clientX,e.clientY)});
   cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')cv.style.cursor=raza(e)?'pointer':'default'});
 
   function deseneaza(ap=1){
@@ -152,15 +152,17 @@
   /* telefonul poate lua memoria grafică paginii cât timp ești în altă aplicație: se vede poza, apoi sacul revine */
   let pierdut=false;
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();pierdut=true;document.body.classList.remove('are3d')});
-  cv.addEventListener('webglcontextrestored',()=>{pierdut=false;reflexii();marime='';masoara();deseneaza();document.body.classList.add('are3d')});
+  cv.addEventListener('webglcontextrestored',()=>{if(renuntat)return;pierdut=false;reflexii();marime='';masoara();deseneaza();document.body.classList.add('are3d')});
   /* primul cadru e exact ca în poză, ca schimbul să nu se vadă */
   uP.value=-.01;window.joc&&joc.pregatit();deseneaza();document.body.classList.add('are3d');
   if(linistit)return;
   let vazut=true,ult=performance.now();new IntersectionObserver(e=>vazut=e[0].isIntersecting).observe(cv);
   /* apoi neonul se aprinde și sacul primește prima lovitură */
   uP.value=1.02;start=performance.now()+120;lovitura(.25,0,.5);
-  let rar=0,cadre=0,suma=0;
+  let rar=0,cadre=0,suma=0,greu=0,greuMs=0,ante=ult;
   requestAnimationFrame(function pas(t){
+    /* un telefon care nu duce 3D-ul (peste o secundă de cadre foarte lente la rând) rămâne cu poza sacului; jocul merge la fel */
+    const d=t-ante;ante=t;if(vazut&&!document.hidden&&d>120&&d<4000){greuMs+=d;if(++greu>=3&&greuMs>1000){renuntat=true;window.sac=undefined;document.body.classList.remove('are3d');return}}else greu=greuMs=0;
     requestAnimationFrame(pas);
     /* când sacul stă, desenăm mai rar; pe un telefon lent scădem finețea, ca mișcarea să rămână lină */
     const sta=Math.abs(vx)+Math.abs(vz)+Math.abs(vy)<.01&&fl<.01&&Math.abs(tinta-uP.value)<.01;if(sta&&(rar=!rar))return;
